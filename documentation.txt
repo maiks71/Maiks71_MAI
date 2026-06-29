@@ -1,0 +1,81 @@
+========================================================================
+PRODUCT NAME: [ MAI - e.g., Voice & Chat Advanced AI Assistant]
+DEVELOPER: [ Shubham / Maiks71 ]
+ENVIRONMENT: Python (Flask) & HTML/CSS
+PLATFORM: Replit Optimized
+VERSION: 1.0.0
+========================================================================
+
+Thank you for purchasing this Advanced AI Assistant. This document provides 
+a complete, step-by-step guide to setting up and running your AI on Replit 
+within minutes using our source code.
+
+------------------------------------------------------------------------
+1. OVERVIEW & FEATURES
+------------------------------------------------------------------------
+This is a lightweight and responsive AI Assistant built using the Flask 
+framework (Python) for the backend and HTML/CSS/JS for the frontend. 
+
+Key Features:
+- Dual Interaction: Supports both interactive Chat and Real-time Voice features.
+- Smart Memory: Retains context and stores user data during conversations.
+- Live Weather: Smooth integration to fetch and display weather updates.
+- Knowledge Base: Pre-trained with data up to October 2023.
+- Internet-Ready: Structured logic is included for SerpAPI. (Simply add your 
+  API key to enable full real-time web search capabilities).
+
+------------------------------------------------------------------------
+2. BEFORE YOU BEGIN (IMPORTANT API KEY SETUP)
+------------------------------------------------------------------------
+Before deploying the code, you must add your own personal API keys. 
+Open your Python script and locate the placeholders:
+1. Replace 'YOUR_OPENAI_API_KEY_HERE' with your official OpenAI Key.
+2. (Optional) Replace 'YOUR_SERP_API_KEY_HERE' with your SerpAPI key to 
+   activate live internet search features.
+
+------------------------------------------------------------------------
+3. STEP-BY-STEP REPLIT SETUP GUIDE
+------------------------------------------------------------------------
+Follow these exact steps to launch the AI assistant on your Replit account:
+
+Step 1: Account Creation
+- Go to Replit (https://replit.com), create a new account, or log in to your existing one.
+
+Step 2: Create a New Repl
+- Navigate to the "Templates" section on Replit.
+- Search for and select the "Flask" template.
+- Give your project/program a custom name and enter the workspace.
+
+Step 3: Setup the Backend
+- In the "Files" section on the left sidebar, locate or create a file named `main.py`.
+- Copy and paste the complete Python script provided in this package into `main.py`.
+
+Step 4: Setup the Frontend
+- In the "Files" section, create a new folder and name it exactly: `templates`
+- Inside the `templates` folder, create a new file named: `index.html`
+- Open `index.html` and paste the provided HTML script into it.
+
+Step 5: Requirements & Library Installation
+- Replit features an automated package manager. When you click the "Run" button, 
+  Replit will automatically read the imported libraries in `main.py` and install 
+  the required dependencies (like Flask, openai, etc.) in the background. 
+  You do not need to manually run any terminal installation commands.
+
+Step 6: Run and Test
+- Click the green "Run" button at the top of the screen.
+- Once the deployment finishes, the built-in Preview window will open, 
+  showing your live AI web page.
+- You can now interact with the AI using chat or voice, exactly as demonstrated 
+  in the provided product walkthrough video.
+
+------------------------------------------------------------------------
+4. DOCUMENTATION & SUPPORT
+------------------------------------------------------------------------
+Inside this package, you will also find a video file demonstrating the complete 
+live working interface of the AI. 
+
+If you have any questions or require customization support, feel free to reach 
+out via our  profile page. We are happy to help!
+
+Thank you for your purchase!
+========================================================================
