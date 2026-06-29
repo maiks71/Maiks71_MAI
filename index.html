@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAI - Maiks Artificial Intelligence</title>
+    <style>
+        :root {
+            --bg-overlay: rgba(0, 0, 0, 0.6);
+            --container-bg: rgba(20, 20, 20, 0.75);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --primary-color: #007bff;
+            --danger-color: #dc3545;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: url('/static/download.jpeg') no-repeat center center fixed;
+            background-size: cover;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #container {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            background: var(--container-bg);
+            padding: 30px;
+            width: 90%;
+            max-width: 800px;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            box-sizing: border-box;
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 24px;
+            font-weight: 600;
+            text-align: center;
+            letter-spacing: 0.5px;
+            margin-bottom: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 50vh;
+            font-size: 16px;
+            line-height: 1.5;
+            background: rgba(0, 0, 0, 0.4);
+            color: #f1f1f1;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 15px;
+            resize: none;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 14px;
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--border-color);
+            color: #ffffff;
+            border-radius: 10px;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--primary-color);
+        }
+
+        input[type="text"]::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        button {
+            padding: 14px 24px;
+            font-size: 16px;
+            font-weight: 500;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.1s ease;
+            white-space: nowrap;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .btn-stop {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        .btn-stop:hover {
+            background-color: #bd2130;
+        }
+
+        .btn-voice {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-voice:hover {
+            background-color: #0069d9;
+        }
+
+        @media (max-width: 600px) {
+            #container {
+                padding: 15px;
+                width: 95%;
+            }
+            .input-group {
+                flex-direction: column;
+            }
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="container">
+        <h1>MAI - Maiks Artificial Intelligence</h1>
+        <textarea id="output" readonly aria-label="Chat Log"></textarea>
+        
+        <div class="input-group">
+            <input type="text" id="input" placeholder="Type a message or use voice..." autocomplete="off">
+            <button class="btn-voice" onclick="startVoice()">🎤 Voice</button>
+            <button class="btn-stop" onclick="stopAI()">Stop</button>
+        </div>
+    </div>
+
+    <script>
+        let stopRequested = false;
+
+        function speakReply(text) {
+            if ('speechSynthesis' in window) {
+                // Cancel ongoing speech before starting a new one
+                window.speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = "en-IN";
+                utterance.rate = 1.0;
+                utterance.pitch = 1.0;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        async function sendMessage(msg) {
+            const cleanMsg = msg.trim();
+            if (!cleanMsg) return;
+            
+            stopRequested = false;
+            const outputArea = document.getElementById("output");
+            const inputField = document.getElementById("input");
+
+            outputArea.value += `\nYou: ${cleanMsg}\nMAI: (thinking...)`;
+            outputArea.scrollTop = outputArea.scrollHeight; // Auto scroll to bottom
+            inputField.value = "";
+
+            try {
+                const res = await fetch("/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message: cleanMsg })
+                });
+
+                if (!res.ok) throw new Error("Network response error");
+
+                const data = await res.json();
+                
+                outputArea.value = outputArea.value.replace("(thinking...)", data.reply || "No response received.");
+                outputArea.scrollTop = outputArea.scrollHeight;
+
+                if (!stopRequested && data.reply) {
+                    speakReply(data.reply);
+                }
+            } catch (error) {
+                outputArea.value = outputArea.value.replace("(thinking...)", "[Error: Could not connect to server]");
+                console.error("Chat Error:", error);
+            }
+        }
+
+        function stopAI() {
+            stopRequested = true;
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            const outputArea = document.getElementById("output");
+            outputArea.value += "\n✅ MAI stopped.";
+            outputArea.scrollTop = outputArea.scrollHeight;
+        }
+
+        document.getElementById("input").addEventListener("keypress", function(e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                sendMessage(this.value);
+            }
+        });
+
+        function startVoice() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                alert("Speech recognition is not supported in this browser.");
+                return;
+            }
+
+            const recognition = new SpeechRecognition();
+            recognition.lang = "hi-IN";
+            recognition.start();
+
+            recognition.onresult = function(event) {
+                const voiceText = event.results[0][0].transcript.trim();
+                if (voiceText.toLowerCase() === "stop") {
+                    stopAI();
+                } else {
+                    sendMessage(voiceText);
+                }
+            };
+
+            recognition.onerror = function(event) {
+                console.error("Speech recognition error:", event.error);
+            };
+        }
+    </script>
+</body>
+</html>
